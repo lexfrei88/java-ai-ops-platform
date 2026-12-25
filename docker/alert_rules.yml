@@ -1,0 +1,10 @@
+groups:
+  - name: dlq
+    rules:
+      - alert: DlqMessagesHigh
+        expr: rabbitmq_detailed_queue_messages_ready{queue=~".*\\.dlq"} > 10
+        for: 1m
+        labels: {severity: critical, service: catalog-service}
+        annotations:
+          summary: "DLQ {{ $labels.queue }} has {{ $value }} messages"
+          runbook_uri: "runbooks://DlqMessagesHigh"
