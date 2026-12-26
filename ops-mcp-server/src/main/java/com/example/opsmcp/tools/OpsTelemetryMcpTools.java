@@ -1,11 +1,11 @@
 package com.example.opsmcp.tools;
 import java.util.List;
-import org.springaicommunity.mcp.annotation.McpResource;
-import org.springaicommunity.mcp.annotation.McpTool;
-import org.springaicommunity.mcp.annotation.McpToolParam;
+import org.springframework.ai.mcp.annotation.McpResource;
+import org.springframework.ai.mcp.annotation.McpTool;
+import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Service;
 
-// NOTE: annotation package may differ per Spring AI 2.0.x minor; verify in IDE.
+
 @Service
 public class OpsTelemetryMcpTools {
   public enum ManagedQueue { CATALOG_UPDATES("catalog.updates.queue", "catalog.updates.dlq"), PRICE_SYNC("price.sync.queue", "price.sync.dlq");

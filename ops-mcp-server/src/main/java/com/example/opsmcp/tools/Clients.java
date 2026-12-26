@@ -1,5 +1,5 @@
 package com.example.opsmcp.tools;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
@@ -11,8 +11,8 @@ public class Clients {
   public Clients(@Qualifier("rabbitRest") RestClient rabbit, @Qualifier("alertRest") RestClient alerts) { this.rabbit = rabbit; this.alerts = alerts; }
   // Only fixed enum-derived names reach the URL: no SSRF/path traversal. GET only.
   public OpsTelemetryMcpTools.QueueHealthSnapshot queue(String primary, String dlq) {
-    JsonNode q = rabbit.get().uri("/queues/%2F/{n}", primary).retrieve().body(JsonNode.class);
-    JsonNode d = rabbit.get().uri("/queues/%2F/{n}", dlq).retrieve().body(JsonNode.class);
+    JsonNode q = rabbit.get().uri("/queues/{v}/{n}", "/", primary).retrieve().body(JsonNode.class);
+    JsonNode d = rabbit.get().uri("/queues/{v}/{n}", "/", dlq).retrieve().body(JsonNode.class);
     return new OpsTelemetryMcpTools.QueueHealthSnapshot(primary, q.path("messages_ready").asLong(), q.path("messages_unacknowledged").asLong(),
         dlq, d.path("messages_ready").asLong(), q.path("consumers").asInt());
   }

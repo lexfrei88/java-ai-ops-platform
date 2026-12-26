@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 @Aspect @Component
 public class AuditAspect {
   private static final org.slf4j.Logger LOG = LoggerFactory.getLogger("mcp.audit");
-  @Around("@annotation(org.springaicommunity.mcp.annotation.McpTool)")
+  @Around("@annotation(org.springframework.ai.mcp.annotation.McpTool)")
   public Object audit(ProceedingJoinPoint pjp) throws Throwable {
     long t = System.currentTimeMillis(); String status = "SUCCESS";
     try { return pjp.proceed(); } catch (Throwable e) { status = "ERROR"; throw e; }
