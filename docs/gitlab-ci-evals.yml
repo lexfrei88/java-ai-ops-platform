@@ -1,0 +1,5 @@
+llm-evals:
+  image: python:3.12
+  rules: [{changes: ["evals/**", "incident-triage-service/src/main/resources/prompts/**"]}]
+  script: [pip install -r evals/requirements.txt, python evals/run_evals.py --min-pass-rate 0.90]
+  artifacts: {when: always, paths: [evals/artifacts/eval_report.json]}
