@@ -8,3 +8,16 @@ groups:
         annotations:
           summary: "DLQ {{ $labels.queue }} has {{ $value }} messages"
           runbook_uri: "runbooks://DlqMessagesHigh"
+  - name: ai-triage
+    rules:
+      - alert: AiTriageHighErrorRate
+        expr: sum(rate(ai_triage_fallback_total[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count{uri="/triage"}[5m])),1e-9) > 0.10
+        for: 5m
+        labels: {severity: warning, service: incident-triage-service}
+      - alert: AiTriageHighLatency
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{uri="/triage"}[5m])) by (le)) > 6
+        for: 5m
+        labels: {severity: warning, service: incident-triage-service}
+      - alert: AiTriageDailyBudgetNearLimit
+        expr: ai_cost_daily_usd > 0.8 * 1.00
+        labels: {severity: warning, service: incident-triage-service}

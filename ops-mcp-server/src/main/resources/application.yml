@@ -1,0 +1,7 @@
+spring:
+  application.name: ops-mcp-server
+  ai.mcp.server: {name: retail-ops-readonly-mcp, version: 1.0.0, protocol: STREAMABLE}
+ops:
+  mcp.api-token: ${MCP_SERVER_TOKEN}
+  rabbitmq: {management-url: "http://localhost:15672/api", username: mcp_reader, password: "${RABBIT_READONLY_PASS:reader_dev_only}"}
+  alertmanager.url: http://localhost:9093/api/v2

@@ -1,0 +1,11 @@
+server.port: 8081
+spring:
+  application.name: incident-triage-service
+  ai.anthropic: {api-key: "${ANTHROPIC_API_KEY:}", chat.options.model: claude-haiku-5-5}
+management.endpoints.web.exposure.include: health,prometheus
+triage.ai:
+  enabled: true
+  enabled-services: catalog-service,price-service
+  daily-budget-usd: 1.00
+  price-per-mtok-in-usd: 1.00     # ponytail: single flat price; per-model table when routing lands
+  price-per-mtok-out-usd: 5.00
