@@ -1,0 +1,26 @@
+name: LLM Eval Quality Gate
+on:
+  pull_request:
+    paths: ["incident-triage-service/src/main/resources/prompts/**", "incident-triage-service/src/main/java/**/ai/**", "incident-triage-service/src/main/resources/application*.yml", "evals/**"]
+jobs:
+  run-evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "21"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Start service
+        env: {ANTHROPIC_API_KEY: "${{ secrets.EVAL_MODEL_API_KEY }}"}
+        run: |
+          ./mvnw -pl incident-triage-service spring-boot:run -Dspring-boot.run.profiles=cloud &
+          npx wait-on http://localhost:8081/actuator/health --timeout 60000
+      - name: Evals
+        run: |
+          pip install -r evals/requirements.txt
+          python evals/run_evals.py --min-pass-rate 0.90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: llm-eval-report, path: evals/artifacts/eval_report.json}

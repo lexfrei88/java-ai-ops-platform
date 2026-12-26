@@ -1,0 +1,10 @@
+{
+  "total": 40,
+  "passed": 40,
+  "pass_rate": 1.0,
+  "injection_pass": true,
+  "mean_latency_ms": 0.0035937750000020197,
+  "p95_latency_ms": 0.003916000000020459,
+  "failed": [],
+  "note": "tokens/cost come from service metrics in real mode"
+}

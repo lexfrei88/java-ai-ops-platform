@@ -1,0 +1,25 @@
+name: Weekly dependency agent
+on:
+  schedule: [{cron: "0 6 * * 1"}]
+  workflow_dispatch:
+permissions: {contents: write, pull-requests: write}   # no deploy secrets
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "21"}
+      - name: Run agent (allowlisted, 12 turns)
+        env: {ANTHROPIC_API_KEY: "${{ secrets.AGENT_API_KEY }}"}
+        run: |
+          npm i -g @anthropic-ai/claude-code
+          claude -p "Read CLAUDE.md. Upgrade ONE minor dependency on a branch agent/dep-$(date +%F), run ./mvnw test, summarize risk." \
+            --allowedTools "Read,Edit,Grep,Glob,Bash(./mvnw test:*),Bash(./mvnw versions:*),Bash(git checkout:*),Bash(git add:*),Bash(git commit:*)" \
+            --max-turns 12 --output-format json > agent-run.json
+      - name: Cost ceiling $0.50
+        run: python3 -c "import json,sys;c=json.load(open('agent-run.json')).get('total_cost_usd',0);print('cost',c);sys.exit(c>0.5)"
+      - name: Open PR (human review required via branch protection)
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: git push origin HEAD && gh pr create --fill --label agent
